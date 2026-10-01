@@ -1,0 +1,12 @@
+﻿# Lista blanca: ignorar todo salvo lo explícito
+/*
+!.gitignore
+!settings.json
+!launch.json
+!*.sql
+!scratch_*.ps1
+!projects/
+projects/*
+!projects/*/
+projects/*/*
+!projects/*/memory/

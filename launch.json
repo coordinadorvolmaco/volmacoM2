@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "volmaco-fleet",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "start", "http://localhost/volmaco-fleet/"],
+      "port": 80,
+      "autoPort": false
+    }
+  ]
+}
