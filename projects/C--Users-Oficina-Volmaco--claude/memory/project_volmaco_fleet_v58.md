@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 1e9a7607-8bfb-402a-93d8-701fc17ca269
-  modified: 2026-08-28T20:57:54.413Z
+  modified: 2026-10-03T14:37:57.143Z
 ---
 
 # Volmaco Fleet Manager — Estado actual (v291)
@@ -63,7 +63,7 @@ metadata:
 
 ---
 
-## Arquitectura de sync
+## Arquitectura de sync (OBSOLETA desde v248 — ver [[project-volmaco-fleet-sync-v248]]; tombstones + outbox + delta sync)
 
 | Módulo | Patrón | Tiempo |
 |--------|--------|--------|
@@ -96,9 +96,6 @@ metadata:
 
 ---
 
-## Cómo entregar cambios
+## Cómo entregar cambios (ACTUALIZADO v248)
 
-1. Editar en `v228_build\src\app.js`
-2. Copiar archivos cambiados al mirror `Downloads\public_html_extracted\`
-3. Crear ZIP: `C:\Users\Oficina Volmaco\Documents\PAGINA\Nueva carpeta\vNNN.zip`
-4. Rony sube ZIP a Hostinger
+Fuente de verdad: `C:\xampp\htdocs\volmaco-fleet\` y `C:\xampp\htdocs\api\` (ya no `v228_build` ni el mirror `Downloads\public_html_extracted`, obsoletos). Armar el ZIP según [[feedback-volmaco-zip-hostinger]] (sin db.php) en `C:\Users\Oficina Volmaco\Documents\PAGINA\Nueva carpeta\`; Rony lo sube a Hostinger (`public_html` raíz).
