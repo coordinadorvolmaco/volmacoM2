@@ -10,6 +10,6 @@
 - [Placas fijas por obra](project_volmaco_placas_fijas_obras.md) — roster Río Recreo/ICATU y placas disponibles (LKL930) sin obra asignada; GDZ053/LKL930 no están en el archivo de propietarios
 - [Paneles diarios como artifacts separados](feedback_volmaco_paneles_diarios.md) — cada día nuevo = artifact nuevo (no sobreescribir), para que el usuario los guarde/archive
 - [Ubicación del archivo BSDT](project_volmaco_archivo_ubicacion.md) — la carpeta local desaparece; la versión vigente puede ser el " - copia" en OneDrive; cómo elegir y trabajar
-- [ZIP de entrega a Hostinger](feedback_volmaco_zip_hostinger.md) — layout de raíz (index.html/src/api), sin api/config/db.php ni uploads, rutas con "/", subir ?v= (v249 es el vigente)
-- [Arquitectura sync v248/v249](project_volmaco_fleet_sync_v248.md) — tombstones + outbox + delta sync + migración automática + guarda de estado + renumeración de OT; reglas y pendientes
+- [ZIP de entrega a Hostinger](feedback_volmaco_zip_hostinger.md) — layout de raíz (index.html/src/api), sin api/config/db.php ni uploads, rutas con "/", subir ?v= (v250 es el vigente)
+- [Arquitectura sync v248–v250](project_volmaco_fleet_sync_v248.md) — tombstones + outbox + delta sync + migración + guarda de estado + versión por orden + adjuntos unidos + borrado individual con huella + disponibilidad (motor único) + historial de cambios; reglas y pendientes
 - [CLIENTE exacto de Empresa](feedback_volmaco_cliente_empresa_exacto.md) — usar el nombre exacto de la tabla Empresa (GIN45 = CONSORCIO GIN 45; Cálculo y Construcciones = cliente de Corazón Tanques EPM)

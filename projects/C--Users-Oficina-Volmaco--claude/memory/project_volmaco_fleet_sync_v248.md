@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 1e9a7607-8bfb-402a-93d8-701fc17ca269
-  modified: 2026-10-03T15:30:44.348Z
+  modified: 2026-10-05T19:12:41.606Z
 ---
 
 Auditoría total del 2026-10-01/03 (pedido del usuario: nada se repite, lo borrado nunca reaparece, lo último modificado manda, guardado inmediato, todos los botones funcionan). Entregado como `public_html_v248_hostinger.zip`. **Esto reemplaza** la tabla de sync y el "js_id / syncTodo no envía facturación" de [[project-volmaco-fleet-v58]] y [[feedback-persistencia-proteccion]].
@@ -28,6 +28,16 @@ Auditoría total del 2026-10-01/03 (pedido del usuario: nada se repite, lo borra
 - Se añadió `showToast` (aviso no bloqueante) en api.js.
 - Código muerto: `editarOrden()` (incluye selector de estado sin 'abierta'/'cerrada'; parchado igual pero nunca se llama).
 - Pruebas: 127 de servidor (tests 55 + tests2 35 + tests3 37) y E2E navegador en copia de datos reales (cerrar OT por pantalla y recargar, foto, OC con cotización, aviso OT, 33 páginas).
+
+**v250 (2026-10-05) — entregado como `public_html_v250_hostinger.zip` (reemplaza v248/v249); migración v105:**
+- **Disponibilidad**: motor único `_dispMotor` (módulo, Dashboard e informe usan el mismo cálculo); la causa de "faltan placas" era el filtro por defecto Volqueta+Excavadora (ocultaba camionetas y otros tipos) → ahora todas las placas reales (sin centros de costo), con botón "Solo Volqueta + Excavadora"; vigencia por vehículo (fecha_baja); novedades traslapadas no se cuentan dos veces; avisa las novedades que el filtro deja fuera; detalle con origen (OT/manual/gasto) y ✏️🗑 por evento manual (`editarDispEvento`, `borrarDispEventoId`); tras guardar un evento se conserva período/filtros (antes se reseteaba al mes actual y "no contaba"); hora de salida/retorno ahora se guarda (columnas hora_inicio/hora_fin).
+- **Borrado individual con huella** de km / gasto / tanqueo (`deletedKmUno`, `deletedGastoUno`, `deletedCombUno`; tombstones por clave de negocio `km_key/gasto_key/comb_key`): no vuelve ni reimportando el mismo Excel; alta manual explícita (`_create`) limpia la huella; borrar un lote NO deja huella. Tanqueos viven en 3 sitios (COMB_D, combustibleManual, combRegistros): ahora se quitan de los tres (antes los de lotes importados "no se iban").
+- **Adjuntos/apuntes visibles para todos**: upload.php registra el adjunto en la fila (OT/OC/conductor) al subirlo; sync UNE adjuntos (`vf_merge_adjuntos`; quitar = `_adjQuitados` + lápida `adjunto`); observaciones solo se agregan (no se borran); adjuntos base64 de "nueva orden" nunca se veían → ahora se suben (`_subirAdjuntosBase64`) y la migración convierte los antiguos a archivos; nombres de archivo únicos (antes dos subidas en el mismo segundo se pisaban).
+- **Versión por orden** (`ordenes.version`, `_baseV`, respuesta `um`/`stale`): si otro guardó antes, no se pisan trabajos/repuestos y se recarga la orden; envíos de órdenes en cola única (`_enColaOrdenes`) para no tener conflictos consigo mismo.
+- **Preventivo**: `_prevConfirmarOT`/`_prevConfirmarProgramacion` sin duplicados (doble clic, misma placa+fecha), N° reservado en servidor, guardado confirmado.
+- **Actualización automática** (`vfRefrescarDatos`: cada 2 min y al volver a la pestaña, solo si no hay modal/escritura/cambios sin guardar; botón 🔄) y `_vfRerender`/`_vfPagina` (antes `_currentPage` no existía y los avisos no redibujaban).
+- **Historial de cambios** (tabla `auditoria`, `api/auditoria.php`, página admin): crear/cambio de estado/eliminar/adjuntar/quitar/conflictos. `vf_audit_ensure` se llama ANTES de transacciones (un CREATE TABLE dentro de una transacción la cierra).
+- Pruebas: 169 de servidor (tests 55 + tests2 35 + tests3 79) + E2E navegador sobre copia de datos reales.
 
 **Pendientes conocidos:** stock de los 39 ítems semilla de inventario = semilla vieja (conteo físico por verificar, solo ~8 movimientos reales); "viajes" borrados en Programación son soft (quedan "cancelado" en histórico); `editarOrden()` en app.js es código muerto.
 

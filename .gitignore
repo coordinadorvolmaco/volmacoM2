@@ -1,6 +1,7 @@
 ﻿# Lista blanca: ignorar todo salvo lo explícito
 /*
 !.gitignore
+!CLAUDE.md
 !settings.json
 !launch.json
 !*.sql
