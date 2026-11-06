@@ -6,6 +6,8 @@
 !launch.json
 !*.sql
 !scratch_*.ps1
+!apps_script_taller/
+!apps_script_taller/*
 !projects/
 projects/*
 !projects/*/

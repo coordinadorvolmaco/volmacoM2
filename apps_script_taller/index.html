@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root { --az: #0b4f9c; }
+  body { background: #eef3f9; padding-bottom: 90px; }
+  .barra { background: var(--az); color: #fff; padding: 14px; text-align: center; font-weight: 700; font-size: 1.15rem; }
+  .contenedor { max-width: 520px; margin: 0 auto; padding: 12px; }
+  .nav-tabs .nav-link { font-weight: 600; padding: 14px 8px; width: 50%; }
+  .nav-tabs { flex-wrap: nowrap; }
+  .tarjeta { background: #fff; border: 1px solid #dee2e6; border-top: 0; border-radius: 0 0 12px 12px; padding: 16px; }
+  .form-control, .form-select { font-size: 1.05rem; min-height: 50px; }
+  .btn-lg { min-height: 56px; font-weight: 700; }
+  .btn-check:checked + .btn-outline-danger { background: #dc3545; color: #fff; }
+  .btn-check:checked + .btn-outline-success { background: #198754; color: #fff; }
+  .resumen { background: #f1f6fc; border-left: 5px solid var(--az); border-radius: 8px; padding: 10px 12px; }
+  .toast-container { z-index: 2000; }
+  .folio { font-size: 1.6rem; font-weight: 800; letter-spacing: .5px; }
+</style>
+</head>
+<body>
+<div class="barra">Taller Volmaco</div>
+
+<div class="contenedor">
+  <ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" style="width:50%"><button class="nav-link active w-100" data-bs-toggle="tab" data-bs-target="#tabIngreso" type="button">Ingresar vehículo</button></li>
+    <li class="nav-item" style="width:50%"><button class="nav-link w-100" data-bs-toggle="tab" data-bs-target="#tabSalida" type="button" id="btnTabSalida">Salida de taller</button></li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- ===== Pestaña 1: conductor ===== -->
+    <div class="tab-pane fade show active tarjeta" id="tabIngreso">
+      <form id="formIngreso" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="placa">Placa</label>
+          <input id="placa" class="form-control text-uppercase" list="lPlacas" autocomplete="off" autocapitalize="characters" placeholder="ABC123" value="<?= placaInicial ?>">
+          <datalist id="lPlacas"></datalist>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="conductor">Conductor / operador</label>
+          <input id="conductor" class="form-control" list="lConductores" autocomplete="off" placeholder="Su nombre">
+          <datalist id="lConductores"></datalist>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="lectura">Km u horómetro actual</label>
+          <input id="lectura" class="form-control" type="number" inputmode="decimal" min="0" step="any" placeholder="Ej: 184250">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold" for="tipo">Tipo de ingreso</label>
+            <select id="tipo" class="form-select"><option value="">Elegir...</option></select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold" for="sistema">Sistema afectado</label>
+            <select id="sistema" class="form-select"><option value="">Elegir...</option></select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold d-block">¿Inmoviliza el equipo?</label>
+          <div class="d-flex gap-2">
+            <input type="radio" class="btn-check" name="inm" id="inmSi" value="SÍ" autocomplete="off">
+            <label class="btn btn-outline-danger btn-lg flex-fill" for="inmSi">SÍ</label>
+            <input type="radio" class="btn-check" name="inm" id="inmNo" value="NO" autocomplete="off">
+            <label class="btn btn-outline-success btn-lg flex-fill" for="inmNo">NO</label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="sintoma">Síntoma o novedad</label>
+          <textarea id="sintoma" class="form-control" rows="2" maxlength="500" placeholder="Ej: pierde fuerza en subida, ruido en rueda trasera"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="fotoIngreso">Foto de la factura <span class="text-muted fw-normal">(opcional)</span></label>
+          <input id="fotoIngreso" class="form-control" type="file" accept="image/*">
+        </div>
+        <div id="errIngreso" class="alert alert-danger py-2" hidden></div>
+        <button id="btnIngreso" type="submit" class="btn btn-primary btn-lg w-100">Registrar ingreso al taller</button>
+      </form>
+    </div>
+
+    <!-- ===== Pestaña 2: encargado de mantenimiento ===== -->
+    <div class="tab-pane fade tarjeta" id="tabSalida">
+      <div id="bloqueSalida">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label class="form-label fw-semibold m-0" for="selOT">Vehículos en taller</label>
+          <button id="btnRecargar" class="btn btn-sm btn-outline-secondary" type="button">Actualizar</button>
+        </div>
+        <select id="selOT" class="form-select mb-3"><option value="">Cargando...</option></select>
+        <div id="resumen" class="resumen mb-3" hidden></div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="trabajo">Trabajo realizado / repuestos imputados</label>
+          <textarea id="trabajo" class="form-control" rows="3" maxlength="1000"></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="salidaReal">Hora real de salida <span class="text-muted fw-normal">(solo si ya salió antes; vacío = ahora)</span></label>
+          <input id="salidaReal" class="form-control" type="datetime-local">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="fotoSalida">Foto de la factura <span class="text-muted fw-normal">(opcional)</span></label>
+          <input id="fotoSalida" class="form-control" type="file" accept="image/*">
+        </div>
+        <div id="errSalida" class="alert alert-danger py-2" hidden></div>
+        <button id="btnSalida" class="btn btn-success btn-lg w-100" type="button">Dar salida y cerrar OT</button>
+        <div id="okSalida" class="alert alert-success mt-3 mb-0" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- confirmación flotante -->
+<div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3" style="width:100%;max-width:520px">
+  <div id="toastOk" class="toast text-bg-success border-0" role="alert" data-bs-autohide="false">
+    <div class="d-flex">
+      <div class="toast-body"><div>Ingreso registrado. Su número de OT:</div><div class="folio" id="toastFolio"></div></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const run = (fn, ...args) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args));
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const leer = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const normPlaca = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+function mostrar(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
+function llenar(sel, arr) { arr.forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; sel.appendChild(o); }); }
+function lista(dl, arr) { arr.forEach(v => { const o = document.createElement('option'); o.value = v; dl.appendChild(o); }); }
+
+// Reduce la foto (máx. 1600 px, JPEG) antes de enviarla; devuelve {tipo, datos} o null si no hay foto.
+function fotoDe(inputId) {
+  const f = $(inputId).files[0];
+  if (!f) return Promise.resolve(null);
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok({ tipo: 'image/jpeg', datos: c.toDataURL('image/jpeg', 0.75).split(',')[1] });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('No se pudo leer la foto. Elija otra imagen.')); };
+    img.src = url;
+  });
+}
+
+// ----- carga inicial -----
+run('obtenerListas').then(l => {
+  lista($('lPlacas'), l.placas); lista($('lConductores'), l.conductores);
+  llenar($('tipo'), l.tipos); llenar($('sistema'), l.sistemas);
+}).catch(e => mostrar($('errIngreso'), 'No se pudieron cargar las listas: ' + e.message));
+$('conductor').value = leer('taller_conductor');
+
+// ----- ingreso -----
+$('formIngreso').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  mostrar($('errIngreso'), '');
+  const inm = document.querySelector('input[name=inm]:checked');
+  const d = {
+    placa: normPlaca($('placa').value), conductor: $('conductor').value, lectura: $('lectura').value,
+    tipo: $('tipo').value, sistema: $('sistema').value, inmoviliza: inm ? inm.value : '', sintoma: $('sintoma').value
+  };
+  const falta = [];
+  if (d.placa.length < 5) falta.push('la placa');
+  if (d.conductor.trim().length < 3) falta.push('su nombre');
+  if (d.lectura === '') falta.push('el km/horómetro');
+  if (!d.tipo) falta.push('el tipo de ingreso');
+  if (!d.sistema) falta.push('el sistema afectado');
+  if (!d.inmoviliza) falta.push('si inmoviliza (SÍ/NO)');
+  if (d.sintoma.trim().length < 3) falta.push('el síntoma');
+  if (falta.length) { mostrar($('errIngreso'), 'Falta: ' + falta.join(', ') + '.'); return; }
+  $('btnIngreso').disabled = true;
+  try {
+    d.foto = await fotoDe('fotoIngreso');
+    const r = await run('guardarIngreso', d);
+    guardar('taller_conductor', d.conductor);
+    $('toastFolio').textContent = r.folio;
+    bootstrap.Toast.getOrCreateInstance($('toastOk')).show();
+    if (r.fotoError) mostrar($('errIngreso'), 'El ingreso quedó registrado, pero la foto no se guardó (' + r.fotoError + '). Avise a mantenimiento.');
+    $('fotoIngreso').value = '';
+    $('lectura').value = ''; $('sintoma').value = ''; $('tipo').value = ''; $('sistema').value = '';
+    document.querySelectorAll('input[name=inm]').forEach(x => x.checked = false);
+  } catch (e) { mostrar($('errIngreso'), e.message); }
+  $('btnIngreso').disabled = false;
+});
+
+// ----- salida -----
+let ots = [];
+async function cargarOTs() {
+  mostrar($('errSalida'), '');
+  try {
+    ots = await run('obtenerOTsAbiertas');
+    const sel = $('selOT');
+    sel.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = '';
+    o0.textContent = ots.length ? 'Elegir vehículo (' + ots.length + ' en taller)...' : 'No hay vehículos en taller';
+    sel.appendChild(o0);
+    ots.forEach(o => { const op = document.createElement('option'); op.value = o.folio; op.textContent = o.placa + ' - ' + o.folio; sel.appendChild(op); });
+    resumen();
+  } catch (e) {
+    mostrar($('errSalida'), e.message);
+  }
+}
+function resumen() {
+  const o = ots.filter(x => x.folio === $('selOT').value)[0];
+  const r = $('resumen');
+  r.hidden = !o;
+  if (!o) return;
+  r.innerHTML = '';
+  const filas = [['Placa', o.placa], ['Conductor', o.conductor], ['Ingreso', o.ingreso + ' (' + o.horas + ' h)'],
+    ['Tipo / sistema', o.tipo + ' / ' + o.sistema], ['Inmoviliza', o.inmoviliza], ['Km/Horómetro', o.lectura], ['Síntoma', o.sintoma]];
+  filas.forEach(f => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = f[0] + ': '; d.appendChild(b); d.appendChild(document.createTextNode(f[1])); r.appendChild(d); });
+}
+$('selOT').addEventListener('change', () => { resumen(); $('okSalida').hidden = true; });
+$('btnRecargar').addEventListener('click', cargarOTs);
+$('btnTabSalida').addEventListener('shown.bs.tab', cargarOTs);
+$('btnSalida').addEventListener('click', async () => {
+  mostrar($('errSalida'), ''); $('okSalida').hidden = true;
+  if (!$('selOT').value) { mostrar($('errSalida'), 'Elija el vehículo que sale.'); return; }
+  if ($('trabajo').value.trim().length < 3) { mostrar($('errSalida'), 'Escriba el trabajo realizado.'); return; }
+  $('btnSalida').disabled = true;
+  try {
+    const foto = await fotoDe('fotoSalida');
+    const r = await run('registrarSalida', { folio: $('selOT').value, trabajo: $('trabajo').value, salidaReal: $('salidaReal').value, foto: foto });
+    mostrar($('okSalida'), r.folio + ' (' + r.placa + ') cerrada. Salida ' + r.salida + '. Tiempo fuera de servicio: ' + r.horas + ' horas.' + (r.fotoError ? ' La foto no se guardó: ' + r.fotoError : ''));
+    $('trabajo').value = ''; $('salidaReal').value = ''; $('fotoSalida').value = '';
+    await cargarOTs();
+  } catch (e) { mostrar($('errSalida'), e.message); }
+  $('btnSalida').disabled = false;
+});
+</script>
+</body>
+</html>

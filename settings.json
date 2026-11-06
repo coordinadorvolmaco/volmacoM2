@@ -1,3 +1,5 @@
 {
-  "inputNeededNotifEnabled": false
+  "inputNeededNotifEnabled": false,
+  "enableWorkflows": true,
+  "skipWorkflowUsageWarning": true
 }
